@@ -4,7 +4,7 @@ import type { Track, Artist, TrackSource } from "@shared/types/player";
 export type ContentScope = "local" | "online";
 
 /** 合集类型 */
-export type CollectionType = "album" | "playlist" | "radio" | "cloud";
+export type CollectionType = "album" | "playlist" | "radio" | "cloud" | "rank";
 
 /** 合集信息 */
 export interface Collection {
@@ -20,6 +20,10 @@ export interface Collection {
   description?: string;
   /** 创建者/歌手 */
   creator?: string;
+  /** 酷狗歌单全局 ID，收藏状态与收藏操作依赖该值 */
+  globalId?: string;
+  /** 当前账号是否为歌单创建者 */
+  isMine?: boolean;
   /** 歌手列表（专辑用） */
   artists?: Artist[];
   /** 歌曲列表 */

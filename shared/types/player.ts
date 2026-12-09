@@ -72,6 +72,12 @@ export interface Playlist {
   system?: boolean;
   /** 是否为收藏（来自他人）的歌单 */
   collected?: boolean;
+  /** 跨账号稳定标识，酷狗收藏歌单依赖该值 */
+  globalId?: string;
+  /** 歌单创建者 id */
+  creatorId?: string;
+  /** 当前登录账号是否为歌单创建者 */
+  isMine?: boolean;
 }
 
 /** 音质信息 */

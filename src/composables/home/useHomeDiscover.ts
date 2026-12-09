@@ -8,7 +8,11 @@ import {
   fetchArtists,
   fetchNewAlbums,
 } from "@/apis/recommend/netease";
-import { fetchKugouRecommendPlaylists } from "@/apis/recommend/kugou";
+import {
+  fetchKugouRecommendPlaylists,
+  fetchKugouArtists,
+  fetchKugouNewAlbums,
+} from "@/apis/recommend/kugou";
 
 /** 首页推荐内容缓存有效期 */
 const CACHE_TTL = 30 * 60 * 1000;
@@ -86,10 +90,15 @@ export const useHomeDiscover = () => {
       apply(cache);
       return;
     }
-    // 酷狗侧目前只有推荐歌单，其余区块留空，不做跨平台混排
+    // 酷狗侧推荐歌单、热门歌手与新碟上架均可匿名获取；雷达歌单暂无对应接口
     const [recommend, radar, artistList, albums] =
       platform === "kugou"
-        ? [await safe("recommend playlists", fetchKugouRecommendPlaylists()), [], [], []]
+        ? await Promise.all([
+            safe("recommend playlists", fetchKugouRecommendPlaylists()),
+            Promise.resolve<CoverItem[]>([]),
+            safe("artists", fetchKugouArtists()),
+            safe("new albums", fetchKugouNewAlbums()),
+          ])
         : await Promise.all([
             safe("recommend playlists", fetchRecommendPlaylists(user.isLoggedIn)),
             user.isLoggedIn

@@ -7,6 +7,7 @@ import { decodeName, fillCover } from "../core/config";
 interface KGUserList {
   listid?: number | string;
   global_collection_id?: string;
+  list_create_userid?: number | string;
   name?: string;
   listname?: string;
   intro?: string;
@@ -16,6 +17,7 @@ interface KGUserList {
   nickname?: string;
   count?: number | string;
   is_def?: number;
+  source?: number;
   [key: string]: unknown;
 }
 
@@ -65,6 +67,8 @@ const userPlaylist: KGModule = async (params) => {
       isLiked: raw.is_def === 2,
       system: Boolean(raw.is_def),
       collected: raw.source === 2,
+      globalId: raw.global_collection_id ? String(raw.global_collection_id) : undefined,
+      creatorId: raw.list_create_userid !== undefined ? String(raw.list_create_userid) : undefined,
     }))
     .filter((item) => item.id && item.name);
 

@@ -12,6 +12,10 @@ interface RawPlaylistInfo {
   intro?: string;
   pic?: string;
   list_create_username?: string;
+  list_create_userid?: number | string;
+  listid?: number | string;
+  global_collection_id?: string;
+  is_mine?: number;
 }
 
 interface RawPlaylistSong {
@@ -128,6 +132,9 @@ const playlist: KGModule = async (params) => {
     name: decodeName(info?.name),
     description: info?.intro,
     creator: decodeName(info?.list_create_username),
+    creatorId: info?.list_create_userid !== undefined ? String(info.list_create_userid) : undefined,
+    globalId: info?.global_collection_id,
+    isMine: info?.is_mine === 1,
     cover: fillCover(info?.pic, 300),
     coverOriginal: fillCover(info?.pic, 480),
     total,

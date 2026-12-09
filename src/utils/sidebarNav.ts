@@ -1,5 +1,6 @@
 import type { Component } from "vue";
 import type { SystemConfig } from "@shared/types/settings";
+import type { Platform } from "@shared/types/platform";
 import IconLucideHome from "~icons/lucide/home";
 import IconLucideMusic from "~icons/lucide/music";
 import IconLucideUser from "~icons/lucide/user";
@@ -12,6 +13,7 @@ import IconLucideStar from "~icons/lucide/star";
 import IconLucideHistory from "~icons/lucide/history";
 import IconLucideDownload from "~icons/lucide/download";
 import IconLucideCloud from "~icons/lucide/cloud";
+import IconLucideTrophy from "~icons/lucide/trophy";
 
 /** 侧边栏固定导航项元数据 */
 export interface SidebarNavEntry {
@@ -24,6 +26,8 @@ export interface SidebarNavEntry {
   pinned?: true;
   /** 依赖的可开关功能，功能关闭时入口不可用 */
   feature?: "download" | "streaming";
+  /** 仅在指定在线平台下显示，缺省表示所有平台 */
+  platforms?: Platform[];
 }
 
 const SIDEBAR_NAV_ENTRIES: SidebarNavEntry[] = [
@@ -36,6 +40,7 @@ const SIDEBAR_NAV_ENTRIES: SidebarNavEntry[] = [
   { key: "/liked", labelKey: "nav.liked", icon: IconMaterialSymbolsFavoriteOutline },
   { key: "/favorites", labelKey: "nav.favorites", icon: IconLucideStar },
   { key: "/cloud", labelKey: "nav.cloud", icon: IconLucideCloud },
+  { key: "/ranks", labelKey: "nav.ranks", icon: IconLucideTrophy, platforms: ["kugou"] },
   { key: "/download", labelKey: "nav.download", icon: IconLucideDownload, feature: "download" },
   { key: "/streaming", labelKey: "nav.streaming", icon: IconLucideLibrary, feature: "streaming" },
   { key: "/history", labelKey: "nav.history", icon: IconLucideHistory },
@@ -54,6 +59,16 @@ export const SIDEBAR_NAV_META: Record<string, SidebarNavEntry> = Object.fromEntr
  */
 export const isNavFeatureOff = (entry: SidebarNavEntry, system: SystemConfig): boolean =>
   !!entry.feature && !system[entry.feature].enabled;
+
+/**
+ * 导航项在当前平台是否可用
+ * @param entry - 导航项
+ * @param system - 系统配置
+ * @returns 功能关闭或平台不匹配时为 false
+ */
+export const isNavAvailable = (entry: SidebarNavEntry, system: SystemConfig): boolean =>
+  !isNavFeatureOff(entry, system) &&
+  (!entry.platforms || entry.platforms.includes(system.system.onlinePlatform));
 
 /**
  * 按存档顺序重排列表：存档中不存在的项排在最前

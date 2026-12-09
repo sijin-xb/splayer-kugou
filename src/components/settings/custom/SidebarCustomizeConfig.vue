@@ -9,7 +9,7 @@ import {
   SIDEBAR_GROUP_MY_PLAYLISTS,
   SIDEBAR_GROUP_SUBSCRIBED,
 } from "@/types/settings";
-import { SIDEBAR_NAV_META, applySavedOrder, isNavFeatureOff } from "@/utils/sidebarNav";
+import { SIDEBAR_NAV_META, applySavedOrder, isNavAvailable } from "@/utils/sidebarNav";
 import { useSettingsStore } from "@/stores/settings";
 import { useStatusStore } from "@/stores/status";
 import { usePlaylistStore } from "@/stores/playlist";
@@ -203,7 +203,7 @@ const editorGroups = computed(() =>
         label: entry ? t(entry.labelKey) : key,
         icon: entry?.icon,
         hideable: !entry?.pinned,
-        featureOff: !!entry && isNavFeatureOff(entry, settings.system),
+        featureOff: !!entry && !isNavAvailable(entry, settings.system),
       };
     }),
   })),

@@ -202,6 +202,7 @@
     "download": "下载管理",
     "favorites": "我的收藏",
     "cloud": "我的云盘",
+    "ranks": "排行榜",
     "streaming": "媒体源",
     "stats": "统计",
     "reload": "热重载",
@@ -684,6 +685,13 @@
       "error": "上传失败",
       "errorWithCode": "上传失败（{code}）"
     }
+  },
+  "ranks": {
+    "title": "排行榜",
+    "subtitle": "酷狗音乐榜单，实时更新",
+    "count": "共 {count} 个榜单",
+    "playCount": "{count} 次播放",
+    "unsupported": "当前平台暂未支持排行榜"
   },
   "history": {
     "title": "播放历史",
@@ -2372,6 +2380,7 @@
     "album": "专辑",
     "playlist": "歌单",
     "radio": "电台",
+    "rank": "排行榜",
     "scope": {
       "local": "本地",
       "online": "在线"
@@ -2417,6 +2426,11 @@
         "copyTitle": "复制云盘名称",
         "copyId": "复制云盘 ID",
         "copyUrl": "分享云盘链接"
+      },
+      "rank": {
+        "copyTitle": "复制排行榜名称",
+        "copyId": "复制排行榜 ID",
+        "copyUrl": "分享排行榜链接"
       }
     }
   },

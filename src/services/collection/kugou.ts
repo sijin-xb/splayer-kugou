@@ -1,11 +1,12 @@
 import type { CollectionType } from "@/types/collection";
 import { fetchKugouAlbum } from "@/apis/album/kugou";
 import { fetchKugouPlaylist } from "@/apis/playlist/kugou";
+import { fetchKugouRank } from "@/apis/rank/kugou";
 import type { LoadCollectionOptions } from "./types";
 
 /**
- * 加载 KG 集合（专辑或歌单）
- * @param type - 集合类型（album 或 playlist）
+ * 加载 KG 集合（专辑、歌单或排行榜）
+ * @param type - 集合类型
  * @param id - 集合 ID
  * @param options - 加载选项
  */
@@ -46,8 +47,28 @@ export const loadKugouCollection = async (
         cover: playlist.cover,
         description: playlist.description,
         creator: playlist.owner,
+        globalId: playlist.globalId,
+        isMine: playlist.isMine,
         tracks,
         trackCount: playlist.trackCount ?? tracks.length,
+      });
+    }
+    return;
+  }
+
+  if (type === "rank") {
+    const { rank, tracks } = await fetchKugouRank(originalId, fallbackName);
+    if (!options.signal?.aborted) {
+      options.onUpdate({
+        id: rank.id ?? originalId,
+        type,
+        source: "kugou",
+        title: rank.name,
+        cover: rank.cover,
+        description: rank.description,
+        creator: rank.creator,
+        tracks,
+        trackCount: rank.trackCount,
       });
     }
     return;

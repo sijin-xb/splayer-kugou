@@ -59,6 +59,14 @@ export const getCollectionShareUrl = (collection: Collection | null | undefined)
       plugin: null,
       local: null,
     },
+    rank: {
+      netease: null,
+      qqmusic: null,
+      kugou: null,
+      streaming: null,
+      plugin: null,
+      local: null,
+    },
   };
   return urls[collection.type]?.[collection.source] ?? null;
 };

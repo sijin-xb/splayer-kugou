@@ -111,6 +111,8 @@ for (const mod of modules) {
   const result = spawnSync(process.execPath, [napiCliEntry, "build", ...napiArgs], {
     stdio: "inherit",
     cwd,
+    // 强制 aws-lc-sys 使用内置 BoringSSL，避免误链系统 OpenSSL 4 导致 BN_num_bytes 符号缺失
+    env: { ...process.env, AWS_LC_SYS_USE_SYSTEM: "0" },
   });
 
   if (result.error) {

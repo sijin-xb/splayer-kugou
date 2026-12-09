@@ -137,7 +137,7 @@ export const playlistCreate: KGModule = async (params) => {
  * @param params - listid 歌单的数字 id
  * @returns 操作结果
  */
-const deleteList: KGModule = async (params) => {
+export const deleteList: KGModule = async (params) => {
   const session = getSessionCookies("kugou");
   if (!session.token || !session.userid) throw new Error("KG 未登录，无法删除歌单");
   const listid = Number(params.listid);

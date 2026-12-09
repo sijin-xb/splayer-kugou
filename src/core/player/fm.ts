@@ -5,14 +5,40 @@
 import type { Track } from "@shared/types/player";
 import type { PersonalFmOptions } from "@shared/types/platform/netease";
 import { fetchPersonalFm, submitFmTrash } from "@/apis/recommend/netease";
+import { fetchKugouPersonalFm } from "@/apis/recommend/kugou";
+import { useSettingsStore } from "@/stores/settings";
 import { useStatusStore } from "@/stores/status";
 
-/** 剩余曲目不足此数时后台续推，FM 单次返回约 3 首 */
+/** 剩余曲目不足此数时后台续推，FM 单次返回约 3-5 首 */
 const FM_PREFETCH_AHEAD = 1;
 
 let pool: Track[] = [];
+/** 池所属平台，切换平台时清空避免跨平台串歌 */
+let poolPlatform: string | null = null;
+/** 酷狗 FM 会话标记，续推与不喜欢操作回传 */
+let kugouMarkList = "";
+let kugouCurMark = 0;
 /** 续推在途 promise，并发复用 */
 let fetchingPromise: Promise<void> | null = null;
+
+/**
+ * 当前平台是否为酷狗
+ * @returns 是否为酷狗平台
+ */
+const isKugou = (): boolean => useSettingsStore().system.system.onlinePlatform === "kugou";
+
+/**
+ * 平台变化时清空曲目池与会话标记
+ */
+const ensurePlatform = (): void => {
+  const platform = useSettingsStore().system.system.onlinePlatform;
+  if (poolPlatform !== platform) {
+    pool = [];
+    poolPlatform = platform;
+    kugouMarkList = "";
+    kugouCurMark = 0;
+  }
+};
 
 /** 当前 FM 曲目；池空返回 null */
 export const current = (): Track | null => pool[0] ?? null;
@@ -25,7 +51,23 @@ const fetchMore = (): Promise<void> => {
   if (fetchingPromise) return fetchingPromise;
   fetchingPromise = (async () => {
     try {
-      const more = await fetchPersonalFm(useStatusStore().fmOptions);
+      const lead = pool[0];
+      let more: Track[];
+      if (isKugou()) {
+        const result = await fetchKugouPersonalFm({
+          action: pool.length > 0 ? "play" : "login",
+          hash: lead?.id,
+          playtime: pool.length > 0 ? 30 : undefined,
+          remainSongCount: pool.length,
+          markList: kugouMarkList,
+          curMark: kugouCurMark,
+        });
+        kugouMarkList = result.markList;
+        kugouCurMark = result.curMark;
+        more = result.songs;
+      } else {
+        more = await fetchPersonalFm(useStatusStore().fmOptions);
+      }
       const seen = new Set(pool.map((track) => track.id));
       const fresh = more.filter((track) => !seen.has(track.id));
       if (fresh.length > 0) pool = [...pool, ...fresh];
@@ -61,6 +103,7 @@ const advance = async (): Promise<Track | null> => {
  */
 export const start = async (options?: PersonalFmOptions): Promise<Track | null> => {
   const status = useStatusStore();
+  ensurePlatform();
   const currentOptions = status.fmOptions ?? { mode: "DEFAULT" };
   if (options) {
     const isDifferentMode =
@@ -78,7 +121,10 @@ export const start = async (options?: PersonalFmOptions): Promise<Track | null> 
  * 推进到下一首
  * @returns 下一首 Track 实例，池空时返回 null
  */
-export const next = (): Promise<Track | null> => advance();
+export const next = (): Promise<Track | null> => {
+  ensurePlatform();
+  return advance();
+};
 
 /**
  * 减少推荐并切到下一首
@@ -86,11 +132,22 @@ export const next = (): Promise<Track | null> => advance();
  * @returns 下一首 Track 实例，池空时返回 null
  */
 export const dislikeCurrent = async (playedSec?: number): Promise<Track | null> => {
+  ensurePlatform();
   const track = current();
   if (!track) return null;
   // API 失败不阻塞推进
-  void submitFmTrash(track.id, playedSec).catch((error) =>
-    console.error("[fm] 减少推荐失败:", error),
-  );
+  if (isKugou()) {
+    void fetchKugouPersonalFm({
+      action: "garbage",
+      hash: track.id,
+      playtime: playedSec,
+      markList: kugouMarkList,
+      curMark: kugouCurMark,
+    }).catch((error) => console.error("[fm] 减少推荐失败:", error));
+  } else {
+    void submitFmTrash(track.id, playedSec).catch((error) =>
+      console.error("[fm] 减少推荐失败:", error),
+    );
+  }
   return advance();
 };

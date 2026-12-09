@@ -29,6 +29,8 @@ const toPlaylist = (item: KGPlaylistItem): Playlist => ({
   isLiked: item.isLiked === true,
   system: item.system === true,
   collected: item.collected === true,
+  globalId: item.globalId,
+  creatorId: item.creatorId,
 });
 
 /**

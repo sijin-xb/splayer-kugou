@@ -6,6 +6,7 @@ import type {
   KGAlbumItem,
   KGArtistItem,
   KGPlaylistItem,
+  KGRankItem,
 } from "@shared/types/platform/kugou";
 
 /**
@@ -168,4 +169,17 @@ export const kgPlaylistToCoverItem = (playlist: KGPlaylistItem): CoverItem => ({
   cover: playlist.cover,
   subtitle: playlist.creator ?? "",
   trackCount: playlist.trackCount ?? 0,
+});
+
+/**
+ * 将 KG 排行榜转换为 CoverItem
+ * @param rank - KG 排行榜
+ * @returns CoverItem
+ */
+export const kgRankToCoverItem = (rank: KGRankItem): CoverItem => ({
+  id: rank.id,
+  title: rank.name,
+  cover: rank.cover,
+  subtitle: rank.updateFrequency ?? "",
+  trackCount: 0,
 });

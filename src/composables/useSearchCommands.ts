@@ -1,7 +1,7 @@
 import type { Component, Ref } from "vue";
 import type { HotkeyActionId } from "@shared/types/hotkey";
 import { HOTKEY_ACTIONS } from "@shared/defaults/hotkeys";
-import { SIDEBAR_NAV_META, isNavFeatureOff } from "@/utils/sidebarNav";
+import { SIDEBAR_NAV_META, isNavAvailable } from "@/utils/sidebarNav";
 import { useSettingsStore } from "@/stores/settings";
 import { useSettingsDialog } from "@/settings/useSettingsDialog";
 import { dispatch } from "@/core/hotkey/registry";
@@ -110,7 +110,7 @@ export const useSearchCommands = (
           }))
       : [];
     const pageItems = Object.values(SIDEBAR_NAV_META)
-      .filter((entry) => !isNavFeatureOff(entry, settings.system))
+      .filter((entry) => isNavAvailable(entry, settings.system))
       .map((entry) => ({ entry, label: t(entry.labelKey) }))
       .filter(({ entry, label }) => `${label} ${entry.key}`.toLowerCase().includes(word))
       .map<SearchCommandItem>(({ entry, label }) => ({

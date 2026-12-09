@@ -10,9 +10,11 @@ import { useQuickActions } from "@/composables/home/useQuickActions";
 import { useHomeDiscover } from "@/composables/home/useHomeDiscover";
 import { useFloatingPlayerBar } from "@/composables/useFloatingPlayerBar";
 import { navigateToPlaylist, navigateToArtist, navigateToAlbum } from "@/utils/navigate";
+import { useDataStore } from "@/stores/data";
 import * as player from "@/core/player";
 
 const { t } = useI18n();
+const data = useDataStore();
 const { isFloatingBar } = useFloatingPlayerBar();
 
 /** 头部 */
@@ -60,19 +62,22 @@ const artistName = (track: Track): string => track.artists.map((artist) => artis
 /** 序号补零为两位 */
 const trackNo = (index: number): string => String(index + 1).padStart(2, "0");
 
+/** 首页推荐内容所属平台：酷狗走酷狗接口，其余平台沿用网易云数据 */
+const discoverSource = computed(() => (data.activePlatform === "kugou" ? "kugou" : "netease"));
+
 /** 打开歌单详情 */
 const openPlaylist = (item: CoverItem): void => {
-  navigateToPlaylist(item.id, { source: "netease", name: item.title });
+  navigateToPlaylist(item.id, { source: discoverSource.value, name: item.title });
 };
 
 /** 打开歌手页 */
 const openArtist = (item: CoverItem): void => {
-  navigateToArtist(item.title, { source: "netease", artistId: item.id });
+  navigateToArtist(item.title, { source: discoverSource.value, artistId: item.id });
 };
 
 /** 打开专辑页 */
 const openAlbum = (item: CoverItem): void => {
-  navigateToAlbum(item.title, { source: "netease", albumId: item.id });
+  navigateToAlbum(item.title, { source: discoverSource.value, albumId: item.id });
 };
 </script>
 

@@ -39,6 +39,8 @@ const NON_CACHEABLE = new Set([
   "user_cloud",
   "user_cloud_url",
   "everyday_recommend",
+  "personal_fm",
+  "playlist_subscribe",
   "playhistory_upload",
   "playlist_create",
   "playlist_rename",
@@ -92,6 +94,7 @@ const isEmptyResult = (value: unknown): boolean => {
   if (Array.isArray(v.albums) && v.albums.length === 0) return true;
   if (Array.isArray(v.artists) && v.artists.length === 0) return true;
   if (Array.isArray(v.playlists) && v.playlists.length === 0) return true;
+  if (Array.isArray(v.ranks) && v.ranks.length === 0) return true;
   return false;
 };
 

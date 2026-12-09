@@ -178,6 +178,7 @@ declare module 'vue' {
     IconLucideTrash: typeof import('~icons/lucide/trash')['default']
     IconLucideTrash2: typeof import('~icons/lucide/trash2')['default']
     IconLucideTriangleAlert: typeof import('~icons/lucide/triangle-alert')['default']
+    IconLucideTrophy: typeof import('~icons/lucide/trophy')['default']
     IconLucideType: typeof import('~icons/lucide/type')['default']
     IconLucideUnlock: typeof import('~icons/lucide/unlock')['default']
     IconLucideUnplug: typeof import('~icons/lucide/unplug')['default']

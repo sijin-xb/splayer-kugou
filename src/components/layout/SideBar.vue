@@ -4,7 +4,7 @@ import type { SSelectOption } from "@/components/ui/SSelect.vue";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import type { ContentScope } from "@/types/collection";
 import { SIDEBAR_GROUP_MY_PLAYLISTS, SIDEBAR_GROUP_SUBSCRIBED } from "@/types/settings";
-import { SIDEBAR_NAV_META, applySavedOrder, isNavFeatureOff } from "@/utils/sidebarNav";
+import { SIDEBAR_NAV_META, applySavedOrder, isNavAvailable } from "@/utils/sidebarNav";
 import { useSettingsStore } from "@/stores/settings";
 import { useStatusStore } from "@/stores/status";
 import { usePlaylistStore } from "@/stores/playlist";
@@ -199,9 +199,13 @@ const navItems = computed<SMenuItem[]>(() => {
     for (const key of group.keys) {
       if (hidden.has(key)) continue;
       const entry = SIDEBAR_NAV_META[key];
-      if (!entry || isNavFeatureOff(entry, systemSettings)) continue;
+      if (!entry || !isNavAvailable(entry, systemSettings)) continue;
       const item: SMenuItem = { key, label: t(entry.labelKey), icon: markRaw(entry.icon) };
-      if (key === "/liked" && systemSettings.system.onlinePlatform === "netease") {
+      if (
+        key === "/liked" &&
+        (systemSettings.system.onlinePlatform === "netease" ||
+          systemSettings.system.onlinePlatform === "kugou")
+      ) {
         item.trailing = renderHeartModeTrailing;
       }
       if (key === "/download" && downloadStore.activeCount > 0)
@@ -311,6 +315,8 @@ const activeKey = computed(() => {
   if (route.path.startsWith("/artist/streaming/")) return "/streaming";
   // 专辑详情页归属专辑列表
   if (route.path.startsWith("/collection/local/album/")) return "/albums/local";
+  // 排行榜详情页归属排行榜
+  if (route.path.startsWith("/collection/kugou/rank/")) return "/ranks";
   // 音乐库子页面
   if (route.path.startsWith("/collection/") && !route.path.includes("/playlist/"))
     return "/library";

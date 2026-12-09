@@ -66,6 +66,7 @@ export interface KGFlatSong {
   author_name?: string;
   filename?: string;
   size?: number;
+  file_size?: number;
   timelen?: number;
   timelength?: number;
   time_length?: number;
@@ -79,6 +80,7 @@ export interface KGFlatSong {
   pkg_price?: number;
   price?: number;
   audio_id?: number | string;
+  songid?: number | string;
   mixsongid?: number | string;
   album_audio_id?: number | string;
   album_id?: number | string;
@@ -146,9 +148,9 @@ export const normalizeFlatSong = (raw: KGFlatSong, options: FlatSongOptions = {}
   const hashes: Partial<Record<Quality, string>> = {};
   const sizes: Partial<Record<Quality, number>> = {};
 
-  if (hash && raw.size) {
+  if (hash && (raw.size || raw.file_size)) {
     hashes["128k"] = hash;
-    sizes["128k"] = raw.size;
+    sizes["128k"] = raw.size || raw.file_size;
   }
   // 每日推荐直接给出各档 hash 与大小，不带 relate_goods
   const direct: Array<[Quality, string | undefined, number | undefined]> = [
@@ -208,8 +210,8 @@ export const normalizeFlatSong = (raw: KGFlatSong, options: FlatSongOptions = {}
     0;
 
   return {
-    id: String(raw.audio_id || hash),
-    audioId: Number(raw.audio_id ?? 0),
+    id: String(raw.audio_id || raw.songid || hash),
+    audioId: Number(raw.audio_id ?? raw.songid ?? 0),
     albumAudioId: Number(raw.mixsongid ?? raw.album_audio_id ?? 0),
     fileId: Number(raw.fileid ?? 0),
     hash,

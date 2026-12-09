@@ -108,6 +108,7 @@ const typeLabel = computed(() => {
     playlist: t("collection.playlist"),
     radio: t("collection.radio"),
     cloud: t("cloud.title"),
+    rank: t("collection.rank"),
   };
   return map[type] ?? "";
 });
@@ -147,7 +148,8 @@ const playbackContext = computed<PlaybackContext | undefined>(() => {
   return {
     provider: current.source,
     originId: current.id,
-    originType: current.type,
+    // 排行榜按歌单来源参与播放上下文，避免扩展播放来源类型
+    originType: current.type === "rank" ? "playlist" : current.type,
     originName: current.title,
   };
 });
@@ -210,7 +212,7 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
           key: "copyUrl",
           label: t(`collection.context.${type}.copyUrl`),
           icon: markRaw(IconCopy),
-          show: isOnline && type !== "cloud",
+          show: isOnline && type !== "cloud" && type !== "rank",
         },
       ],
     },
@@ -296,6 +298,7 @@ onBeforeUnmount(() => {
                     <IconLucideDisc3 v-if="type === 'album'" class="size-4" />
                     <IconLucideListMusic v-else-if="type === 'playlist'" class="size-4" />
                     <IconLucideRadio v-else-if="type === 'radio'" class="size-4" />
+                    <IconLucideTrophy v-else-if="type === 'rank'" class="size-4" />
                     <IconLucideCloud v-else class="size-4" />
                   </span>
                 </STooltip>

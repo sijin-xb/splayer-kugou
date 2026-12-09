@@ -11,6 +11,9 @@ interface KGPlaylistDetailResponse {
   name?: string;
   description?: string;
   creator?: string;
+  creatorId?: string;
+  globalId?: string;
+  isMine?: boolean;
   cover?: string;
   coverOriginal?: string;
   playCount?: number;
@@ -74,6 +77,9 @@ export const fetchKugouPlaylist = async (
         description: own?.description,
         owner: own?.owner,
         trackCount: own?.trackCount ?? ownTracks.length,
+        globalId: own?.globalId,
+        creatorId: own?.creatorId,
+        isMine: own ? !own.collected : true,
       },
       tracks: ownTracks,
     };
@@ -92,7 +98,26 @@ export const fetchKugouPlaylist = async (
       description: body.description,
       owner: body.creator,
       trackCount: body.total ?? tracks.length,
+      globalId: body.globalId,
+      creatorId: body.creatorId,
+      isMine: body.isMine === true,
     },
     tracks,
   };
+};
+
+/**
+ * 收藏或取消收藏酷狗歌单
+ * @param options - 歌单全局 ID、当前账号下的副本 listid 与目标状态
+ */
+export const subscribeKugouPlaylist = async (options: {
+  globalId?: string;
+  listid?: string;
+  subscribe: boolean;
+}): Promise<void> => {
+  await kugouCall("playlist_subscribe", {
+    globalId: options.globalId,
+    listid: options.listid,
+    action: options.subscribe ? "add" : "del",
+  });
 };

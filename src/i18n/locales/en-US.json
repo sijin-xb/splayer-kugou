@@ -202,6 +202,7 @@
     "download": "Downloads",
     "favorites": "Favorites",
     "cloud": "My Cloud",
+    "ranks": "Rankings",
     "streaming": "Media Sources",
     "stats": "Stats",
     "reload": "Reload",
@@ -684,6 +685,13 @@
       "error": "Upload failed",
       "errorWithCode": "Upload failed ({code})"
     }
+  },
+  "ranks": {
+    "title": "Rankings",
+    "subtitle": "Kugou music charts, updated regularly",
+    "count": "{count} charts",
+    "playCount": "{count} plays",
+    "unsupported": "Rankings are not available for this platform"
   },
   "history": {
     "title": "Play History",
@@ -2372,6 +2380,7 @@
     "album": "Album",
     "playlist": "Playlist",
     "radio": "Radio",
+    "rank": "Rankings",
     "scope": {
       "local": "Local",
       "online": "Online"
@@ -2417,6 +2426,11 @@
         "copyTitle": "Copy Cloud Title",
         "copyId": "Copy Cloud ID",
         "copyUrl": "Share Cloud Link"
+      },
+      "rank": {
+        "copyTitle": "Copy Rankings Title",
+        "copyId": "Copy Rankings ID",
+        "copyUrl": "Share Rankings Link"
       }
     }
   },

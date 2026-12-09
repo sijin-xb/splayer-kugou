@@ -30,6 +30,11 @@ import {
 } from "./playlist_edit";
 import cloudMatch from "./user_cloud_match";
 import userPlaylistTracks from "./user_playlist_tracks";
+import singerList from "./singer_list";
+import topAlbum from "./top_album";
+import rank, { rankList } from "./rank";
+import personalFm from "./personal_fm";
+import playlistSubscribe from "./playlist_subscribe";
 
 export const modules: Record<string, KGModule> = {
   lyric,
@@ -60,4 +65,10 @@ export const modules: Record<string, KGModule> = {
   playlist_unsubscribe: playlistUnsubscribe,
   user_cloud_match: cloudMatch,
   user_playlist_tracks: userPlaylistTracks,
+  singer_list: singerList,
+  top_album: topAlbum,
+  rank_list: rankList,
+  rank,
+  personal_fm: personalFm,
+  playlist_subscribe: playlistSubscribe,
 };

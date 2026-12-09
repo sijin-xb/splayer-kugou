@@ -72,4 +72,28 @@ export interface KGPlaylistItem {
   system?: boolean;
   /** 是否为收藏（来自他人）的歌单，由接口的 source===2 标识 */
   collected?: boolean;
+  /** 跨账号稳定标识，收藏与取消收藏依赖该值 */
+  globalId?: string;
+  /** 歌单创建者 userid */
+  creatorId?: string;
+  /** 当前登录账号是否为歌单创建者 */
+  isMine?: boolean;
+}
+
+/** KG 排行榜条目 */
+export interface KGRankItem {
+  id: string;
+  name: string;
+  cover?: string;
+  intro?: string;
+  /** 播放量 */
+  playCount?: number;
+  /** 更新频率文案，如「每天」 */
+  updateFrequency?: string;
+  /** 榜单分类 */
+  classify?: number;
+  /** 最新一期 id，取往期歌曲时使用 */
+  rankCid?: number;
+  /** 榜单所在机房 zone */
+  zone?: string;
 }
