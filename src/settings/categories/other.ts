@@ -68,6 +68,16 @@ const otherCategory: SettingCategory = {
             await useUserStore().loadKugouContent();
           },
         },
+        {
+          key: "kugouAutoSignInEnabled",
+          type: "switch",
+          binding: { store: "settings", path: "system.system.kugouAutoSignInEnabled" },
+          defaultValue: true,
+          keywords: [
+            "settings.kugouAutoSignInEnabled.label",
+            "settings.kugouAutoSignInEnabled.description",
+          ],
+        },
       ],
     },
     {

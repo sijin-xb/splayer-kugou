@@ -64,6 +64,14 @@ export const initDatabase = (): void => {
       updated_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS kugou_sign_in (
+      user_id TEXT NOT NULL,
+      date TEXT NOT NULL,
+      result TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, date)
+    );
+
     CREATE TABLE IF NOT EXISTS lyric_cache (
       platform TEXT NOT NULL,
       platform_id TEXT NOT NULL,

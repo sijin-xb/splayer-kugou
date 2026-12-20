@@ -7,6 +7,7 @@ import { clearQQMusicCookies, mergeQQMusicCookies } from "@main/apis/qqmusic";
 import { clearKugouCache, clearKugouSession, mergeKugouSession } from "@main/apis/kugou";
 import { openNeteaseLoginWindow } from "@main/window/login";
 import { coreLog } from "@main/utils/logger";
+import { triggerKugouAutoSignIn } from "@main/services/kugouSignIn";
 import type { ApiPlatform } from "@shared/types/apis";
 import { callPlatformApi } from "@main/services/platformApi";
 
@@ -72,6 +73,7 @@ export const registerApisIpc = (): void => {
         return { ok: false, error: "missing token or userid" };
       }
       mergeKugouSession(parsed);
+      setImmediate(() => triggerKugouAutoSignIn("cookie"));
       return { ok: true };
     }
     return { ok: false, error: "unsupported platform" };

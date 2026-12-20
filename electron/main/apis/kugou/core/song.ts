@@ -52,7 +52,10 @@ export interface KGResourceSong {
 interface SongDefaults {
   albumId?: string;
   albumName?: string;
+  albumArtist?: string;
   cover?: string;
+  year?: number;
+  track?: number;
 }
 
 /** 歌单、排行、推荐接口共用的扁平歌曲结构 */
@@ -303,6 +306,9 @@ export const normalizeKGSong = (raw: KGResourceSong, defaults: SongDefaults = {}
     albumId: Number(base.album_id) > 0 ? String(base.album_id) : defaults.albumId || "",
     disc: raw.extend?.disc || undefined,
     discTitle: decodeName(raw.extend?.cd_name) || undefined,
+    track: defaults.track && defaults.track > 0 ? defaults.track : undefined,
+    year: defaults.year,
+    albumArtist: defaults.albumArtist || undefined,
     cover: fillCover(cover, 300),
     coverOriginal: fillCover(cover, 480),
     interval: duration / 1000,

@@ -18,6 +18,12 @@ export interface KGSong {
   disc?: number;
   /** 碟片名称 */
   discTitle?: string;
+  /** 音轨号，从 1 开始 */
+  track?: number;
+  /** 发行年份 */
+  year?: number;
+  /** 专辑艺术家 */
+  albumArtist?: string;
   cover?: string;
   coverOriginal?: string;
   interval: number;
@@ -96,4 +102,38 @@ export interface KGRankItem {
   rankCid?: number;
   /** 榜单所在机房 zone */
   zone?: string;
+}
+
+/** 酷狗概念版每日签到单步结果 */
+export type KugouSignInStep = "success" | "already" | "failed" | "skipped";
+
+/** 酷狗概念版每日签到整体状态 */
+export type KugouSignInStatus = "success" | "already" | "partial" | "failed" | "risk" | "skipped";
+
+/** 酷狗概念版每日签到结果 */
+export interface KugouSignInResult {
+  /** 北京时间日期 YYYY-MM-DD */
+  date: string;
+  /** 酷狗账号 userid */
+  userId: string;
+  status: KugouSignInStatus;
+  /** 领取每日听歌 VIP */
+  listen: KugouSignInStep;
+  /** 升级为概念版 VIP */
+  upgrade: KugouSignInStep;
+  /** 概念版 VIP 到期时间 */
+  vipExpireTime?: string;
+  /** 失败原因或跳过原因 */
+  error?: string;
+  /** 更新时间（毫秒） */
+  updatedAt: number;
+}
+
+/** 酷狗签到状态查询结果 */
+export interface KugouSignInStatusInfo {
+  date: string;
+  enabled: boolean;
+  concept: boolean;
+  loggedIn: boolean;
+  record: KugouSignInResult | null;
 }

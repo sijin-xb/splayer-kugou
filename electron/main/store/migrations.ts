@@ -29,8 +29,24 @@ export const migrations: Migration[] = [
     },
   },
   {
-    // 下载功能改为默认开启，老配置沿用旧默认值 false 时一并打开
+    // 本地 TTML 歌词库扩展为通用歌词库：单目录改为多目录，旧开关改名
     version: 3,
+    migrate: (data) => {
+      const localLyric = data.localLyric as typeof data.localLyric & {
+        repoDir?: string;
+        enableLocalTTMLOverride?: boolean;
+      };
+      if (localLyric.repoDir) localLyric.repoDirs = [localLyric.repoDir];
+      if (localLyric.enableLocalTTMLOverride !== undefined) {
+        localLyric.enableLocalLyricOverride = localLyric.enableLocalTTMLOverride;
+      }
+      delete localLyric.repoDir;
+      delete localLyric.enableLocalTTMLOverride;
+    },
+  },
+  {
+    // 下载功能改为默认开启，老配置沿用旧默认值 false 时一并打开
+    version: 4,
     migrate: (data) => {
       data.download.enabled = true;
     },

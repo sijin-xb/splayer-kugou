@@ -35,6 +35,7 @@ import topAlbum from "./top_album";
 import rank, { rankList } from "./rank";
 import personalFm from "./personal_fm";
 import playlistSubscribe from "./playlist_subscribe";
+import { kugouSignIn, kugouSignInStatus } from "./kugou_sign_in";
 
 export const modules: Record<string, KGModule> = {
   lyric,
@@ -71,4 +72,6 @@ export const modules: Record<string, KGModule> = {
   rank,
   personal_fm: personalFm,
   playlist_subscribe: playlistSubscribe,
+  kugou_sign_in: kugouSignIn,
+  kugou_sign_in_status: kugouSignInStatus,
 };

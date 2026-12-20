@@ -48,6 +48,8 @@ const NON_CACHEABLE = new Set([
   "playlist_unsubscribe",
   "playlist_add_songs",
   "playlist_delete_songs",
+  "kugou_sign_in",
+  "kugou_sign_in_status",
 ]);
 
 interface CacheEntry {

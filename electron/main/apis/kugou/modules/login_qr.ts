@@ -2,6 +2,7 @@ import { getKgAppid, getKgClientver } from "../core/config";
 import { getDeviceMid, signatureWebParams } from "../core/crypto";
 import type { KGModule, KGParams } from "../core/types";
 import { getSessionCookies, saveSessionCookies } from "@main/database/sessions";
+import { triggerKugouAutoSignIn } from "@main/services/kugouSignIn";
 
 const BASE_URL = "https://login-user.kugou.com";
 const SRC_APPID = 2919;
@@ -67,6 +68,7 @@ export const loginQrCheck: KGModule = async (params: KGParams) => {
       nickname: String(nickname ?? `KG ${data.userid ?? ""}`),
       avatar: String(avatarUrl ?? "").replace(/^http:\/\//, "https://"),
     });
+    setImmediate(() => triggerKugouAutoSignIn("login"));
   }
   return {
     code: 200,

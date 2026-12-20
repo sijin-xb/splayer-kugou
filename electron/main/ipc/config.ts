@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import { dialog, ipcMain } from "electron";
 import { store } from "@main/store";
+import { pruneLocalLyricRepos } from "@main/services/localLyricRepo";
 import type { ConfigPath } from "@main/store/types";
 import { systemLog } from "@main/utils/logger";
 import {
@@ -38,6 +39,7 @@ import { setTaskbarThumbnailEnabled } from "@main/services/thumbnail";
 import { getUpdateState, syncUpdateChannel } from "@main/services/updater";
 import { UPDATE_CHANNELS } from "@shared/types/settings";
 import { refreshPowerBlocker } from "@main/utils/powerBlocker";
+import { triggerKugouAutoSignIn } from "@main/services/kugouSignIn";
 
 /**
  * 应用配置写入后的副作用
@@ -46,6 +48,11 @@ import { refreshPowerBlocker } from "@main/utils/powerBlocker";
  */
 const applyConfigChange = (keyPath: string, value: unknown): void => {
   switch (keyPath) {
+    case "localLyric":
+    case "localLyric.repoDirs":
+    case "localLyric.enableLocalLyricOverride":
+      pruneLocalLyricRepos();
+      break;
     case "player.keepScreenAwake":
       refreshPowerBlocker();
       break;
@@ -92,6 +99,9 @@ const applyConfigChange = (keyPath: string, value: unknown): void => {
       break;
     case "system.registerOrpheusProtocol":
       setOrpheusProtocolRegistered(value as boolean);
+      break;
+    case "system.kugouAutoSignInEnabled":
+      if (value) triggerKugouAutoSignIn("setting");
       break;
     case "externalApi.enabled":
       void (value ? startServer() : stopServer());
@@ -165,6 +175,7 @@ export const registerConfigIpc = (): void => {
   ipcMain.handle("config:reset", () => {
     if (getUpdateState().phase === "installing") throw new Error("安装启动中，无法重置配置");
     store.clear();
+    pruneLocalLyricRepos();
     syncUpdateChannel();
     refreshPowerBlocker();
   });
@@ -173,6 +184,7 @@ export const registerConfigIpc = (): void => {
   ipcMain.handle("config:replaceAll", (_event, payload: unknown) => {
     if (getUpdateState().phase === "installing") throw new Error("安装启动中，无法替换配置");
     store.replaceAll(payload);
+    pruneLocalLyricRepos();
     syncUpdateChannel();
     refreshPowerBlocker();
   });

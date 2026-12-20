@@ -17,6 +17,7 @@ import { initGlobalHotkey } from "@main/services/globalHotkey";
 import { initDatabase } from "@main/database";
 import { init as initSongCache } from "@main/services/songCache";
 import { init as initDownload } from "@main/services/downloadManager";
+import { startKugouSignInScheduler } from "@main/services/kugouSignIn";
 import { pluginRegistry } from "@main/plugins/registry";
 import { init as initPlaybackBridge } from "@main/plugins/playbackBridge";
 import {
@@ -147,6 +148,8 @@ export const initApp = (): void => {
     void initSongCache();
     // 启动下载服务
     void initDownload();
+    // 启动酷狗概念版每日自动签到
+    startKugouSignInScheduler();
     // 初始化 Last.fm 集成
     void initLastfm();
     // 初始化插件系统

@@ -68,6 +68,8 @@ export interface GatewayRequestOptions {
   timeoutMs?: number;
   /** 响应体 AES 密钥；传入时按二进制读取并用该密钥解密 */
   decryptKey?: string;
+  /** 不因业务 error_code 抛错，直接返回原始响应体供调用方判定 */
+  allowError?: boolean;
 }
 
 /**
@@ -89,6 +91,7 @@ export const kgGatewayRequest = async <T = KGRawBody>(
     notSignature = false,
     timeoutMs = 8000,
     decryptKey,
+    allowError = false,
   } = options;
 
   const clienttime = Math.floor(Date.now() / 1000);
@@ -160,7 +163,7 @@ export const kgGatewayRequest = async <T = KGRawBody>(
     : (JSON.parse(cleanKgResponse(await res.text())) as KGRawBody);
 
   const code = body.error_code ?? body.errcode ?? body.err_code ?? 0;
-  if (code !== 0 && code !== 200) {
+  if (!allowError && code !== 0 && code !== 200) {
     coreLog.warn(`[kg-req] ${path} code=${code}`, {
       params: mergedParams,
       body: serializedData,

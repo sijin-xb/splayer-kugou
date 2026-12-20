@@ -3,8 +3,10 @@ import { useDataStore } from "@/stores/data";
 import { useSettingsStore } from "@/stores/settings";
 import { toast } from "@/composables/useToast";
 import { getPlatformAccountAdapter } from "@/apis/login/platform";
+import { kugouCall } from "@/apis/kugou";
 import { REPO_NAME } from "@/utils/config";
 import type { Platform } from "@shared/types/platform";
+import type { KugouSignInResult, KugouSignInStatusInfo } from "@shared/types/platform/kugou";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -20,6 +22,74 @@ const platformName = computed(() => adapter.value.displayName);
 const profile = computed(() => dataStore.getPlatformProfile(props.platform));
 /** 该平台是否为当前生效的在线平台 */
 const isActive = computed(() => dataStore.activePlatform === props.platform);
+
+/** 酷狗概念版账号展示每日签到入口 */
+const showKugouSignIn = computed(
+  () =>
+    props.platform === "kugou" &&
+    settingsStore.system.system.kugouLoginVersion === "concept" &&
+    Boolean(profile.value),
+);
+const signInStatus = ref<KugouSignInStatusInfo | null>(null);
+const signingIn = ref(false);
+const signInDone = computed(() => {
+  const status = signInStatus.value?.record?.status;
+  return status === "success" || status === "already";
+});
+
+/** 读取当日酷狗签到状态 */
+const loadSignInStatus = async (): Promise<void> => {
+  if (!showKugouSignIn.value) {
+    signInStatus.value = null;
+    return;
+  }
+  try {
+    signInStatus.value = await kugouCall<KugouSignInStatusInfo>("kugou_sign_in_status");
+  } catch {
+    signInStatus.value = null;
+  }
+};
+
+watch(() => [profile.value?.userId, showKugouSignIn.value], loadSignInStatus, {
+  immediate: true,
+});
+
+/** 手动触发酷狗概念版签到 */
+const handleKugouSignIn = async (): Promise<void> => {
+  if (signingIn.value) return;
+  signingIn.value = true;
+  try {
+    const result = await kugouCall<KugouSignInResult>("kugou_sign_in", { force: true });
+    signInStatus.value = {
+      date: result.date,
+      enabled: settingsStore.system.system.kugouAutoSignInEnabled,
+      concept: true,
+      loggedIn: true,
+      record: result,
+    };
+    if (result.status === "success") {
+      toast.success(t("settings.platformLogin.toast.signInSuccess"));
+    } else if (result.status === "already") {
+      toast.info(t("settings.platformLogin.toast.signInAlready"));
+    } else if (result.status === "risk") {
+      toast.warning(t("settings.platformLogin.toast.signInRisk"));
+    } else {
+      toast.error(
+        t("settings.platformLogin.toast.signInFailed", {
+          reason: result.error || result.status,
+        }),
+      );
+    }
+  } catch (err) {
+    toast.error(
+      t("settings.platformLogin.toast.signInFailed", {
+        reason: err instanceof Error ? err.message : String(err),
+      }),
+    );
+  } finally {
+    signingIn.value = false;
+  }
+};
 
 /** 把该平台设为当前生效的在线平台 */
 const useAsActive = async (): Promise<void> => {
@@ -222,6 +292,23 @@ const handleQrSuccess = async (): Promise<void> => {
           </STag>
           <SButton v-else variant="secondary" size="small" @click="useAsActive">
             {{ t("settings.platformLogin.useThis") }}
+          </SButton>
+          <SButton
+            v-if="showKugouSignIn"
+            variant="secondary"
+            size="small"
+            type="primary"
+            :loading="signingIn"
+            @click="handleKugouSignIn"
+          >
+            <template #icon>
+              <IconLucideCalendar class="size-3.5" />
+            </template>
+            {{
+              signInDone
+                ? t("settings.platformLogin.kugouSignedIn")
+                : t("settings.platformLogin.kugouSignIn")
+            }}
           </SButton>
           <SButton variant="secondary" size="small" type="error" @click="confirmOpen = true">
             <template #icon>
